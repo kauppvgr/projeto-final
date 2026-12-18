@@ -1,0 +1,66 @@
+-- conhecendo a base de dados
+
+select * from HR.COUNTRIES
+select count (*) from HR.COUNTRIES;
+
+select * from HR.DEPARTMENTS
+select count (*) from HR.DEPARTMENTS;
+
+select * from HR.EMPLOYEES
+select count (*) from HR.EMPLOYEES;
+
+select * from HR.JOBS
+select count (*) from HR.JOBS;
+
+select * from HR.JOB_HISTORY
+select count (*) from HR.JOB_HISTORY;
+
+select * from HR.LOCATIONS
+select count (*) from HR.LOCATIONS;
+
+select * from HR.REGIONS
+select count (*) from HR.REGIONS;
+
+-- quantidade de funcionários por departamento
+SELECT d.DEPARTMENT_NAME, COUNT(e.EMPLOYEE_ID) AS qtd_funcionarios
+FROM HR.DEPARTMENTS d
+LEFT JOIN HR.EMPLOYEES e ON d.DEPARTMENT_ID = e.DEPARTMENT_ID
+GROUP BY d.DEPARTMENT_NAME
+ORDER BY qtd_funcionarios DESC;
+
+-- quantidade de funcionários por região
+SELECT r.REGION_NAME, COUNT(e.EMPLOYEE_ID) AS qtd_funcionarios
+FROM HR.EMPLOYEES e
+LEFT JOIN HR.DEPARTMENTS d ON e.DEPARTMENT_ID = d.DEPARTMENT_ID
+LEFT JOIN HR.LOCATIONS l ON d.LOCATION_ID = l.LOCATION_ID
+LEFT JOIN HR.COUNTRIES c ON l.COUNTRY_ID = c.COUNTRY_ID
+LEFT JOIN HR.REGIONS r ON c.REGION_ID = r.REGION_ID
+GROUP BY r.REGION_NAME
+ORDER BY qtd_funcionarios DESC;
+
+--QUERY 1
+
+SELECT 
+    e.EMPLOYEE_ID,
+    e.FIRST_NAME,
+    e.LAST_NAME,
+    e.HIRE_DATE,
+    e.SALARY,
+    e.COMMISSION_PCT,
+    d.DEPARTMENT_ID,
+    d.DEPARTMENT_NAME,
+    j.JOB_ID,
+    j.JOB_TITLE,
+    j.MIN_SALARY,
+    j.MAX_SALARY,
+    NVL(jh.TOTAL_HISTORICO, 0) AS QTD_MOVIMENTACOES
+FROM HR.EMPLOYEES e
+LEFT JOIN HR.DEPARTMENTS d ON e.DEPARTMENT_ID = d.DEPARTMENT_ID
+LEFT JOIN HR.JOBS j ON e.JOB_ID = j.JOB_ID
+LEFT JOIN (
+    SELECT EMPLOYEE_ID, COUNT(*) AS TOTAL_HISTORICO
+    FROM HR.JOB_HISTORY
+    GROUP BY EMPLOYEE_ID
+) jh ON e.EMPLOYEE_ID = jh.EMPLOYEE_ID
+WHERE e.SALARY IS NOT NULL
+ORDER BY e.SALARY DESC;
